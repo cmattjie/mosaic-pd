@@ -1,0 +1,13 @@
+{
+    "adult": 2, 
+    "bc-wisconsin": 17,
+    "bc": 14,
+    "car-evaluation": 19,
+    "dry-bean": 602,
+    "heart-disease": 45,
+    "iris": 53,
+    "raisin": 850,
+    "rice": 545,
+    "wine": 109,
+    "wine-quality": 186
+}

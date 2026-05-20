@@ -1,0 +1,183 @@
+# data_config.yaml — Dataset path configuration for the MOSAIC-PD subtyping framework
+#
+# Each entry under 'datasets:' maps a canonical dataset name to its file location
+# and loading parameters. Use these names (or their aliases) in --datasets.
+#
+# Supported fields per dataset:
+#   path              (str, required)  — path to the data file
+#   sep               (str, default ",") — column separator ("," or "\t")
+#   id_column         (str, default first column) — name of the patient ID column;
+#                      set to null if the first column after transpose is the ID
+#   transpose         (bool, default false) — set true when the file is
+#                      features × patients (e.g. genomics files)
+#   drop_last_column  (bool, default false) — drop the last column if it is a
+#                      group label rather than a feature
+#
+# Short-hand aliases available in --datasets (mapped automatically):
+#   ppmi_neuro    → ppmi_neuro
+#   ppmi_trans1   → new_ppmi_delseg_rld
+#   ppmi_trans2   → new_ppmi_RNAseq_rld
+#   ppmi_trans3   → new_ppmi_GSVA_TNA
+#   pdbp_geno     → pdbp_terra
+#   pdbp_trans1   → new_pdbp_delseg_rld
+#   pdbp_trans2   → new_pdbp_RNAseq_rld
+#   pdbp_trans3   → new_pdbp_gsva_tna
+#   both_trans1   → both_delseg_rld
+#   both_trans2   → both_RNAseq_rld
+#   both_trans3   → both_gsva_tna
+#   (see utils/data.py:DATASET_ALIASES for the full list)
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# INSTRUCTIONS
+# ─────────────────────────────────────────────────────────────────────────────
+# 1. Copy this file to your working directory (or use it as-is).
+# 2. Replace each placeholder path (data/<...>.csv) with the real path to
+#    your data file.
+# 3. Remove entries for datasets you do not have.
+# 4. Add new entries for any additional modalities you want to include.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── ANCOVA covariates ────────────────────────────────────────────────────────
+# Column names in the cross-sectional CSV to use as ANCOVA covariates in
+# post-clustering cluster-comparison statistics.  These are always applied;
+# --correction controls only pre-pipeline feature regression, not this step.
+ancova:
+  covariates:
+    - AGE_BL   # baseline age
+    - SEX      # sex (numeric-encoded in the cross-sectional CSV)
+
+# ── GMM parameter grid (optional) ────────────────────────────────────────────
+# When present, subtyping.py sweeps these combinations instead of the built-in
+# defaults.  Remove this section (or pass --no_sweep) to skip the grid and run
+# a single fit with sklearn defaults (full covariance, tol=1e-3, reg_covar=1e-6).
+#
+# gmm:
+#   covariance_types: [full, tied, diag]
+#   tols:             [0.001, 0.0001, 0.01]
+#   reg_covars:       [1.0e-6, 1.0e-5, 1.0e-4]
+#   n_clusters:       [2, 3, 4]
+
+datasets:
+
+  # ── Neuroimaging (cortical/subcortical/cerebellar volumes) ──────────────────
+
+  ppmi_neuro:
+    path: data/ppmi_neuroimaging.csv   # rows = patients, cols = brain region volumes
+    id_column: PATNO
+    sep: ","
+    transpose: false
+
+  ppmi_neuro_var_corr:                 # alias: ppmi_neuro1
+    path: data/ppmi_neuroimaging.csv
+    id_column: PATNO
+    sep: ","
+    transpose: false
+
+  ppmi_subcortical:
+    path: data/ppmi_subcortical.csv
+    id_column: PATNO
+    sep: ","
+    transpose: false
+
+  ppmi_cerebellar:
+    path: data/ppmi_cerebellar.csv
+    id_column: PATNO
+    sep: ","
+    transpose: false
+
+  ppmi_subcereb:
+    path: data/ppmi_subcereb.csv
+    id_column: PATNO
+    sep: ","
+    transpose: false
+
+  pdbp_neuro:
+    path: data/pdbp_neuroimaging.csv
+    id_column: PATNO
+    sep: ","
+    transpose: false
+
+  # ── Transcriptomics ─────────────────────────────────────────────────────────
+  # Files are typically features × patients and need to be transposed.
+
+  new_ppmi_delseg_rld:                 # alias: ppmi_trans1
+    path: data/ppmi_transcriptomics_delseg.txt
+    sep: "\t"
+    transpose: true
+    id_column: null                    # first column after transpose is the patient ID
+
+  new_ppmi_RNAseq_rld:                 # alias: ppmi_trans2
+    path: data/ppmi_transcriptomics_RNAseq.txt
+    sep: "\t"
+    transpose: true
+    id_column: null
+
+  new_ppmi_GSVA_TNA:                   # alias: ppmi_trans3
+    path: data/ppmi_transcriptomics_GSVA.txt
+    sep: "\t"
+    transpose: true
+    id_column: null
+
+  new_pdbp_delseg_rld:                 # alias: pdbp_trans1
+    path: data/pdbp_transcriptomics_delseg.txt
+    sep: "\t"
+    transpose: true
+    id_column: null
+
+  new_pdbp_RNAseq_rld:                 # alias: pdbp_trans2
+    path: data/pdbp_transcriptomics_RNAseq.txt
+    sep: "\t"
+    transpose: true
+    id_column: null
+
+  new_pdbp_gsva_tna:                   # alias: pdbp_trans3
+    path: data/pdbp_transcriptomics_GSVA.txt
+    sep: "\t"
+    transpose: true
+    id_column: null
+
+  both_delseg_rld:                     # alias: both_trans1 (PPMI + PDBP combined)
+    path: data/both_transcriptomics_delseg.txt
+    sep: "\t"
+    transpose: true
+    id_column: null
+
+  both_RNAseq_rld:                     # alias: both_trans2
+    path: data/both_transcriptomics_RNAseq.txt
+    sep: "\t"
+    transpose: true
+    id_column: null
+
+  both_gsva_tna:                       # alias: both_trans3
+    path: data/both_transcriptomics_GSVA.txt
+    sep: "\t"
+    transpose: true
+    id_column: null
+
+  # ── Genomics (WGS / SNP array) ──────────────────────────────────────────────
+
+  all_geno:                            # PPMI + PDBP + Steady WGS (merged, 3→NaN)
+    path: data/all_geno.csv            # generated by code/scripts/clean_code/export_all_geno.py
+    id_column: PATNO
+    sep: ","
+    transpose: false
+
+  pdbp_terra:                          # alias: pdbp_geno
+    path: data/genomics_merged.txt
+    sep: "\t"
+    transpose: true
+    id_column: null
+
+  # ── Speech / acoustic features ───────────────────────────────────────────────
+
+  speech_audio:                        # alias: fala
+    path: data/speech_audio_features.csv
+    id_column: PATNO
+    sep: ","
+    transpose: false
+
+  speech_software:                     # alias: fala_1
+    path: data/speech_software_features.csv
+    id_column: PATNO
+    sep: ","
+    transpose: false

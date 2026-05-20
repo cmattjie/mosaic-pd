@@ -1,0 +1,15 @@
+numpy
+pandas
+scipy
+scikit-learn
+torch
+umap-learn
+tqdm
+statsmodels
+pingouin
+pyyaml
+joblib
+matplotlib
+seaborn
+requests
+hdbscan
